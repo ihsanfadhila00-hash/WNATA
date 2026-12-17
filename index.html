@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WNATA — One Platform for Better Education</title>
+    <meta
+      name="description"
+      content="Platform Sistem Informasi Digital Sekolah Terpadu dengan efek liquid glass modern untuk manajemen akademik, PPDB, CBT, keuangan SPP, dan komunikasi sekolah."
+    />
+    <meta property="og:title" content="WNATA — One Platform for Better Education" />
+    <meta
+      property="og:description"
+      content="Platform Sistem Informasi Digital Sekolah Terpadu untuk Kepala Sekolah, Guru, Siswa, dan Wali Murid."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('wnata-theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-[#070709] dark:text-zinc-100 antialiased transition-colors duration-200 selection:bg-orange-500/30 selection:text-orange-700 dark:selection:text-orange-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

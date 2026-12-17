@@ -1,0 +1,6 @@
+{
+  "name": "WNATA — One Platform for Better Education",
+  "description": "Platform Sistem Informasi Digital Sekolah Terpadu dengan efek liquid glass modern untuk manajemen akademik, PPDB, CBT, keuangan SPP, dan komunikasi sekolah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

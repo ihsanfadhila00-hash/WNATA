@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "School": {
+      "title": "School",
+      "description": "Data sekolah atau yayasan mitra yang terhubung di ekosistem WNATA.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Nama resmi sekolah atau yayasan."
+        },
+        "npsn": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9\\-]+$",
+          "description": "Nomor Pokok Sekolah Nasional atau kode unit."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["SD", "SMP", "SMA", "SMK", "Madrasah", "Yayasan"],
+          "description": "Jenjang pendidikan."
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["Starter Sekolah", "Growth Terpadu", "Enterprise Yayasan"],
+          "description": "Paket langganan aktif."
+        },
+        "studentCount": {
+          "type": "number",
+          "description": "Jumlah siswa aktif terdaftar."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Kota atau kabupaten lokasi sekolah."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Uji Coba", "Nonaktif"],
+          "description": "Status operasional sekolah di platform."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin pembuat catatan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir."
+        }
+      },
+      "required": [
+        "name",
+        "npsn",
+        "level",
+        "plan",
+        "studentCount",
+        "city",
+        "status",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Data siswa terdaftar dan status pembayaran SPP di WNATA.",
+      "type": "object",
+      "properties": {
+        "nisn": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9\\-]+$",
+          "description": "Nomor Induk Siswa Nasional."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nama lengkap siswa."
+        },
+        "schoolId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID dokumen sekolah induk."
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama sekolah tempat siswa belajar."
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Kelas atau rombongan belajar."
+        },
+        "sppStatus": {
+          "type": "string",
+          "enum": ["Lunas", "Menunggu", "Menunggak"],
+          "description": "Status tagihan SPP bulan berjalan."
+        },
+        "sppAmount": {
+          "type": "number",
+          "description": "Nominal SPP bulanan dalam Rupiah."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin pembuat catatan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir."
+        }
+      },
+      "required": [
+        "nisn",
+        "fullName",
+        "schoolId",
+        "schoolName",
+        "grade",
+        "sppStatus",
+        "sppAmount",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DemoRequest": {
+      "title": "DemoRequest",
+      "description": "Permintaan demo sekolah yang dikirim melalui halaman depan atau dikelola admin.",
+      "type": "object",
+      "properties": {
+        "schoolName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "picName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 24
+        },
+        "studentCount": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "selectedPlan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Baru", "Dijadwalkan", "Selesai"]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schoolName",
+        "picName",
+        "role",
+        "email",
+        "phone",
+        "studentCount",
+        "selectedPlan",
+        "referenceCode",
+        "status",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar pengguna terverifikasi yang memiliki akses admin WNATA.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Koleksi sekolah dan yayasan mitra WNATA yang dikelola di halaman Admin."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Koleksi data siswa dan status tagihan SPP yang terhubung ke sekolah."
+    },
+    "/demoRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DemoRequest" },
+      "description": "Permintaan demo sekolah (mengandung PII kontak PIC, hanya dapat dibaca dan dikelola Admin)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar admin terotorisasi."
+    }
+  }
+}

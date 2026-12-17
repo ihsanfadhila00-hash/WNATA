@@ -1,0 +1,204 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'ihsanfadhila00@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprint: School
+    function isValidSchool(data) {
+      return data.keys().hasAll([
+          'name', 'npsn', 'level', 'plan', 'studentCount', 'city', 'status', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'npsn', 'level', 'plan', 'studentCount', 'city', 'status', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 3 && data.name.size() <= 120
+        && data.npsn is string && data.npsn.size() >= 4 && data.npsn.size() <= 20 && data.npsn.matches('^[a-zA-Z0-9\\-]+$')
+        && data.level is string && data.level in ['SD', 'SMP', 'SMA', 'SMK', 'Madrasah', 'Yayasan']
+        && data.plan is string && data.plan in ['Starter Sekolah', 'Growth Terpadu', 'Enterprise Yayasan']
+        && (data.studentCount is int || data.studentCount is float) && data.studentCount >= 1 && data.studentCount <= 50000
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.status is string && data.status in ['Aktif', 'Uji Coba', 'Nonaktif']
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Student
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+          'nisn', 'fullName', 'schoolId', 'schoolName', 'grade', 'sppStatus', 'sppAmount', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'nisn', 'fullName', 'schoolId', 'schoolName', 'grade', 'sppStatus', 'sppAmount', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.nisn is string && data.nisn.size() >= 4 && data.nisn.size() <= 24 && data.nisn.matches('^[a-zA-Z0-9\\-]+$')
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.schoolId is string && isValidId(data.schoolId)
+        && data.schoolName is string && data.schoolName.size() >= 2 && data.schoolName.size() <= 120
+        && data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 30
+        && data.sppStatus is string && data.sppStatus in ['Lunas', 'Menunggu', 'Menunggak']
+        && (data.sppAmount is int || data.sppAmount is float) && data.sppAmount >= 0 && data.sppAmount <= 100000000
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: DemoRequest (PII protected)
+    function isValidDemoRequest(data) {
+      return data.keys().hasAll([
+          'schoolName', 'picName', 'role', 'email', 'phone', 'studentCount', 'selectedPlan', 'referenceCode', 'status', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'schoolName', 'picName', 'role', 'email', 'phone', 'studentCount', 'selectedPlan', 'referenceCode', 'status', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.schoolName is string && data.schoolName.size() >= 3 && data.schoolName.size() <= 120
+        && data.picName is string && data.picName.size() >= 2 && data.picName.size() <= 100
+        && data.role is string && data.role.size() >= 2 && data.role.size() <= 80
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 24
+        && data.studentCount is string && data.studentCount.size() >= 1 && data.studentCount.size() <= 30
+        && data.selectedPlan is string && data.selectedPlan.size() >= 2 && data.selectedPlan.size() <= 60
+        && data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 30
+        && data.status is string && data.status in ['Baru', 'Dijadwalkan', 'Selesai']
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /schools/{schoolId}
+    match /schools/{schoolId} {
+      allow get: if isAdmin() && isValidId(schoolId);
+      allow list: if isAdmin() && existing().ownerId is string;
+
+      allow create: if isAdmin()
+        && isValidId(schoolId)
+        && isValidSchool(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(schoolId)
+        && isValidSchool(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'npsn', 'level', 'plan', 'studentCount', 'city', 'status', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(schoolId);
+    }
+
+    // Collection: /students/{studentId}
+    match /students/{studentId} {
+      allow get: if isAdmin() && isValidId(studentId);
+      allow list: if isAdmin() && existing().ownerId is string;
+
+      allow create: if isAdmin()
+        && isValidId(studentId)
+        && isValidStudent(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/schools/$(incoming().schoolId));
+
+      allow update: if isAdmin()
+        && isValidId(studentId)
+        && isValidStudent(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/schools/$(incoming().schoolId))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nisn', 'fullName', 'schoolId', 'schoolName', 'grade', 'sppStatus', 'sppAmount', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    // Collection: /demoRequests/{requestId}
+    match /demoRequests/{requestId} {
+      allow get: if isAdmin() && isValidId(requestId);
+      allow list: if isAdmin() && existing().ownerId is string;
+
+      // Public landing visitors or admins may submit a new demo request
+      allow create: if isValidId(requestId)
+        && isValidDemoRequest(incoming())
+        && incoming().status == 'Baru'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth == null && incoming().ownerId == 'public')
+          || (isVerifiedUser() && incoming().ownerId == request.auth.uid)
+        );
+
+      allow update: if isAdmin()
+        && isValidId(requestId)
+        && isValidDemoRequest(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'schoolName', 'picName', 'role', 'email', 'phone', 'studentCount', 'selectedPlan', 'status', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // Collection: /admins/{userId}
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() && existing().role == 'admin';
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+  }
+}
